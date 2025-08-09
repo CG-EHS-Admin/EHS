@@ -19,8 +19,8 @@ Modern design inspired by Nextkit Admin Template
     /* Nextkit Status Colors */
     --success-color: #13deb9;       /* Nextkit success green */
     --success-light: #13deb920;     /* Light success with transparency */
-    --warning-color: #ffae1f;       /* Nextkit warning yellow */
-    --warning-light: #ffae1f20;     /* Light warning with transparency */
+    --warning-color: #539bff;        /* Nextkit warning blue - changed from orange */
+    --warning-light: #539bff20;      /* Light warning with transparency */
     --error-color: #fa896b;         /* Nextkit error red */
     --error-light: #fa896b20;       /* Light error with transparency */
     --info-color: #539bff;          /* Nextkit info blue */

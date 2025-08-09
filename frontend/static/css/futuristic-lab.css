@@ -10,7 +10,7 @@ Based on requirements: futuristic lab safety aesthetic with clean, professional 
     --lab-secondary: #3dd9eb;         /* Changed from orange to cyan for consistency */
     --lab-accent: #00ff88;            /* Green for safety/success */
     --lab-danger: #ff3366;            /* Red for critical alerts */
-    --lab-warning: #ffaa00;           /* Amber for warnings */
+    --lab-warning: #539bff;           /* Blue for warnings - removing orange */
     
     /* Gradient Backgrounds - Clean Professional Sidebar Style */
     --sidebar-gradient: linear-gradient(135deg, #2a3547, #1750eb, #123fbb);

@@ -83,25 +83,61 @@
 {% block content %}
 <!-- Hide sidebar and header for login page -->
 <style>
-    .sidebar { 
+    /* Completely hide all sidebar and navigation elements on login page */
+    .sidebar,
+    .sidebar *,
+    #sidebar,
+    #sidebar *,
+    .sidebar-toggle,
+    .sidebar-toggle-container,
+    .nav-section,
+    .nav-link,
+    .sidebar-nav,
+    .sidebar-header,
+    .sidebar-footer,
+    .clock-container { 
         display: none !important; 
+        visibility: hidden !important;
+        opacity: 0 !important;
+        position: absolute !important;
+        left: -9999px !important;
+        width: 0 !important;
+        height: 0 !important;
     }
+    
     .page-wrapper { 
         margin-left: 0 !important; 
+        width: 100% !important;
     }
+    
     .header { 
         display: none !important; 
     }
+    
     .body-wrapper {
         min-height: 100vh;
         display: flex;
         align-items: center;
         justify-content: center;
         background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+        width: 100% !important;
     }
+    
     .container {
         padding: 0 !important;
         margin: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+    }
+    
+    /* Hide any overflow content that might show sidebar elements */
+    body {
+        overflow-x: hidden !important;
+    }
+    
+    /* Make sure the main layout container takes full width */
+    .flex.w-full.min-h-screen {
+        width: 100% !important;
     }
 </style>
 

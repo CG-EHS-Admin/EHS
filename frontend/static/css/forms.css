@@ -657,9 +657,9 @@ select.form-control, .form-select {
 }
 
 .alert-warning {
-    background-color: #fef7e0;
-    border-color: #fbbc04;
-    color: #b06000;
+    background-color: #ebf3fe;
+    border-color: #539bff;
+    color: #1e40af;
 }
 
 .alert-danger {

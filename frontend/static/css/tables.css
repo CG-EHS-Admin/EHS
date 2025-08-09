@@ -246,8 +246,8 @@
 }
 
 .badge-warning {
-    background-color: #fbbc04;
-    color: #1a1a1a;
+    background-color: #539bff;
+    color: white;
 }
 
 .badge-danger {
@@ -381,7 +381,7 @@
 }
 
 .status-warning {
-    background-color: #fbbc04;
+    background-color: #539bff;
 }
 
 .status-danger {
