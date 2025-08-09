@@ -70,7 +70,7 @@ function initializeNavSections(navSections) {
         // Check if any subsection link is active
         const hasActiveLink = subsection.querySelector('.nav-link.active');
         if (hasActiveLink) {
-            section.classList.add('expanded');
+            section.classList.add('open');
         }
         
         // Add click handler to toggle section
@@ -84,12 +84,12 @@ function initializeNavSections(navSections) {
  * Toggle navigation section expanded state
  */
 function toggleNavSection(section) {
-    const isExpanded = section.classList.contains('expanded');
+    const isExpanded = section.classList.contains('open');
     
     if (isExpanded) {
-        section.classList.remove('expanded');
+        section.classList.remove('open');
     } else {
-        section.classList.add('expanded');
+        section.classList.add('open');
     }
 }
 
@@ -157,7 +157,7 @@ function setActiveNavItem() {
         // Expand parent section if link is in a subsection
         const parentSection = activeLink.closest('.nav-section');
         if (parentSection) {
-            parentSection.classList.add('expanded');
+            parentSection.classList.add('open');
         }
     }
 }
@@ -177,7 +177,7 @@ function highlightNavItem(path) {
             // Expand parent section
             const parentSection = link.closest('.nav-section');
             if (parentSection) {
-                parentSection.classList.add('expanded');
+                parentSection.classList.add('open');
             }
         }
     });

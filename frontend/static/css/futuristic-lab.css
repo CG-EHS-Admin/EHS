@@ -7,13 +7,13 @@ Based on requirements: futuristic lab safety aesthetic with clean, professional 
 :root {
     /* Futuristic Lab Safety Colors */
     --lab-primary: #00d4ff;           /* Bright cyan for tech elements */
-    --lab-secondary: #ff6b35;         /* Orange for warnings/hazards */
+    --lab-secondary: #3dd9eb;         /* Changed from orange to cyan for consistency */
     --lab-accent: #00ff88;            /* Green for safety/success */
     --lab-danger: #ff3366;            /* Red for critical alerts */
     --lab-warning: #ffaa00;           /* Amber for warnings */
     
-    /* Gradient Backgrounds - Vertical Sidebar Gradient Style (orange) */
-    --sidebar-gradient: linear-gradient(135deg, #ff6b35, #ff8f5a, #ffaa7d);
+    /* Gradient Backgrounds - Clean Professional Sidebar Style */
+    --sidebar-gradient: linear-gradient(135deg, #2a3547, #1750eb, #123fbb);
     --card-gradient: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
     --header-gradient: linear-gradient(90deg, #0f3460, #16213e, #1a1a2e);
     --accent-gradient: linear-gradient(45deg, #00d4ff, #00b4d8);
@@ -31,7 +31,7 @@ Based on requirements: futuristic lab safety aesthetic with clean, professional 
     
     /* Glow Effects */
     --glow-primary: 0 0 20px rgba(0, 212, 255, 0.5);
-    --glow-secondary: 0 0 20px rgba(255, 107, 53, 0.5);
+    --glow-secondary: 0 0 20px rgba(61, 217, 235, 0.5);
     --glow-success: 0 0 20px rgba(0, 255, 136, 0.5);
     
     /* Enhanced Spacing */
@@ -282,11 +282,23 @@ Based on requirements: futuristic lab safety aesthetic with clean, professional 
     border-radius: var(--border-radius-tech);
     padding: 8px 12px;
     box-shadow: var(--shadow-tech);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 10;
 }
 
 .sidebar-toggle:hover {
     box-shadow: var(--glow-primary);
     transform: scale(1.05);
+}
+
+/* Sidebar Toggle Container */
+.sidebar-toggle-container {
+    position: absolute;
+    top: var(--spacing-md);
+    right: var(--spacing-md);
+    z-index: 100;
 }
 
 /* Background Images Integration */
