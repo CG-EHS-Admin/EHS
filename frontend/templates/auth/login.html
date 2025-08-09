@@ -4,15 +4,6 @@
 
 {% block extra_css %}
 <style>
-    .auth-container {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
-        padding: var(--spacing-lg);
-    }
-    
     .auth-card {
         background: var(--bg-primary);
         border-radius: 12px;
@@ -20,6 +11,7 @@
         padding: var(--spacing-2xl);
         width: 100%;
         max-width: 420px;
+        margin: var(--spacing-lg);
     }
     
     .auth-header {
@@ -89,16 +81,31 @@
 {% endblock %}
 
 {% block content %}
-<!-- Hide sidebar and top bar for login page -->
+<!-- Hide sidebar and header for login page -->
 <style>
-    .sidebar { display: none; }
-    .main-content { margin-left: 0; }
-    .top-bar { display: none; }
-    .page-content { padding: 0; }
+    .sidebar { 
+        display: none !important; 
+    }
+    .page-wrapper { 
+        margin-left: 0 !important; 
+    }
+    .header { 
+        display: none !important; 
+    }
+    .body-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+    }
+    .container {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
 </style>
 
-<div class="auth-container">
-    <div class="auth-card">
+<div class="auth-card">
         <div class="auth-header">
             <div class="auth-logo">
                 <i class="fas fa-flask"></i>
@@ -176,7 +183,6 @@
             <p>Electronic Laboratory Journal System</p>
         </div>
     </div>
-</div>
 {% endblock %}
 
 {% block extra_js %}

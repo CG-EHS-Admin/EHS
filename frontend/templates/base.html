@@ -17,10 +17,16 @@
 <body>
     <!-- Nextkit Layout Structure -->
     <div class="flex w-full min-h-screen">
-        <div class="page-wrapper flex w-full">
-            <!-- Sidebar -->
-            <div id="sidebar" class="sidebar sidebar-menu-bg">
-                <!-- EHS Labs Branding -->
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar sidebar-menu-bg">
+            <!-- Sidebar Toggle Button -->
+            <div class="sidebar-toggle-container">
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <!-- EHS Labs Branding -->
                 <div class="sidebar-header">
                     <div class="logo-container">
                         <img src="/static/images/ehs-logo.png" alt="EHS Labs" class="logo" onerror="this.style.display='none'">
@@ -162,14 +168,13 @@
                 </div>
             </div>
             
+        <!-- Main Content Wrapper -->
+        <div class="page-wrapper flex w-full">
             <!-- Main Content -->
             <div class="body-wrapper w-full bg-white dark:bg-dark">
                 <!-- Header -->
                 <div class="header">
                     <div>
-                        <button id="sidebar-toggle" class="sidebar-toggle">
-                            <i class="fas fa-bars"></i>
-                        </button>
                         <h1>{% block page_title %}EHS Electronic Journal{% endblock %}</h1>
                     </div>
                     {% if current_user %}
