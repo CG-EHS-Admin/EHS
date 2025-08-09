@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EHS Electronic Journal{% endblock %}</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/components.css">
+    <link rel="stylesheet" href="/static/css/futuristic-lab.css">
+    {% block extra_css %}{% endblock %}
+    
+    <!-- Font Awesome fallback icons -->
+    <link rel="stylesheet" href="/static/css/icons-fallback.css">
+</head>
+<body>
+    <!-- Authentication pages - no sidebar or header -->
+    <div class="auth-layout">
+        <!-- Flash Messages -->
+        {% if get_flashed_messages %}
+        <div class="flash-messages">
+            {% for category, message in get_flashed_messages(with_categories=true) %}
+            <div class="alert alert-{{ category }}">
+                <i class="fas fa-{% if category == 'error' %}exclamation-triangle{% elif category == 'success' %}check-circle{% else %}info-circle{% endif %}"></i>
+                {{ message }}
+                <button class="alert-close">&times;</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <!-- Main Content Block -->
+        {% block content %}
+        {% endblock %}
+    </div>
+    
+    <!-- JavaScript -->
+    <script src="/static/js/main.js"></script>
+    <script src="/static/js/enhanced-features.js"></script>
+    {% block extra_js %}{% endblock %}
+    
+    <!-- Initialize components for auth pages -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize flash message handlers
+            initializeFlashMessages();
+            
+            // Initialize URL parameter messages
+            initializeUrlMessages();
+            
+            // Page-specific initialization
+            {% block page_init %}{% endblock %}
+        });
+    </script>
+    
+    <style>
+        /* Auth layout styles */
+        .auth-layout {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            padding: var(--spacing-lg);
+        }
+        
+        /* Flash messages for auth pages */
+        .flash-messages {
+            position: fixed;
+            top: var(--spacing-lg);
+            right: var(--spacing-lg);
+            z-index: 1000;
+        }
+        
+        .flash-messages .alert {
+            margin-bottom: var(--spacing-sm);
+            min-width: 300px;
+        }
+    </style>
+</body>
+</html>
