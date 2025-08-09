@@ -1,0 +1,7 @@
+HTTP/1.1 302 Found
+date: Sat, 09 Aug 2025 22:59:54 GMT
+server: uvicorn
+content-length: 0
+location: /
+set-cookie: access_token="Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJfaWQiOjEsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc1NDc4MjE5NX0.8oisE3gnqA76YMeiP9Qub04wNFP_aST1ZB7i0jSCS7I"; HttpOnly; Max-Age=1800; Path=/; SameSite=lax
+
