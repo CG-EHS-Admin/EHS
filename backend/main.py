@@ -10,13 +10,34 @@ from sqlalchemy.orm import Session
 from pathlib import Path
 import uvicorn
 import os
+import importlib
+import sys
 
 # Import database models
 from backend.database import engine, Base, get_db
 from backend.models import user, chemical_inventory, reagents, standards, equipment, maintenance
 
-# Import route modules
-from backend.routes import auth, dashboard, chemical, reagent, standard, equipment, maintenance, analytics, waste
+# Import route modules - Modified to handle missing modules gracefully
+from backend.routes import auth, dashboard
+
+# List of optional route modules to import if available
+optional_routes = {
+    "chemical": None,
+    "reagent": None, 
+    "standard": None,
+    "equipment": None,
+    "maintenance": None,
+    "analytics": None,
+    "waste": None,
+}
+
+# Try to import optional modules
+for module_name in optional_routes:
+    try:
+        module = importlib.import_module(f"backend.routes.{module_name}")
+        optional_routes[module_name] = module
+    except ImportError:
+        print(f"Warning: Could not import optional module backend.routes.{module_name}")
 
 # Create tables in the database
 Base.metadata.create_all(bind=engine)
@@ -45,16 +66,38 @@ PROJECT_ROOT = Path(__file__).parent.parent
 templates = Jinja2Templates(directory=str(PROJECT_ROOT / "frontend" / "templates"))
 app.mount("/static", StaticFiles(directory=str(PROJECT_ROOT / "frontend" / "static")), name="static")
 
-# Include routers
+# Include routers that we know exist
 app.include_router(auth.router, prefix="/auth", tags=["Authentication"])
 app.include_router(dashboard.router, prefix="/dashboard", tags=["Dashboard"])
-app.include_router(chemical.router, prefix="/chemicals", tags=["Chemical Inventory"])
-app.include_router(reagent.router, prefix="/reagents", tags=["Reagents"])
-app.include_router(standard.router, prefix="/standards", tags=["Standards"])
-app.include_router(equipment.router, prefix="/equipment", tags=["Equipment"])
-app.include_router(maintenance.router, prefix="/maintenance", tags=["Maintenance"])
-app.include_router(analytics.router, prefix="/analytics", tags=["Analytics"])
-app.include_router(waste.router, prefix="/waste", tags=["Waste Management"])
+
+# Include optional routers if they were successfully imported
+route_prefixes = {
+    "chemical": "/chemicals",
+    "reagent": "/reagents", 
+    "standard": "/standards",
+    "equipment": "/equipment",
+    "maintenance": "/maintenance",
+    "analytics": "/analytics",
+    "waste": "/waste",
+}
+
+route_tags = {
+    "chemical": ["Chemical Inventory"],
+    "reagent": ["Reagents"],
+    "standard": ["Standards"],
+    "equipment": ["Equipment"],
+    "maintenance": ["Maintenance"],
+    "analytics": ["Analytics"],
+    "waste": ["Waste Management"],
+}
+
+for module_name, module in optional_routes.items():
+    if module is not None and hasattr(module, "router"):
+        app.include_router(
+            module.router, 
+            prefix=route_prefixes.get(module_name, f"/{module_name}"), 
+            tags=route_tags.get(module_name, [module_name.capitalize()])
+        )
 
 # Root route - redirect to dashboard
 @app.get("/", response_class=HTMLResponse)
