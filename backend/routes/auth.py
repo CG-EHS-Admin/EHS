@@ -448,7 +448,7 @@ async def create_user(
     db.add(new_user)
     db.commit()
     
-    return RedirectResponse(url="/auth/users?created=true", status_code=302)
+    return RedirectResponse(url="/users?created=true", status_code=302)
 
 @router.get("/me")
 async def get_current_user_info(current_user: User = Depends(get_current_user)):
