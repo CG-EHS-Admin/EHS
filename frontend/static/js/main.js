@@ -166,7 +166,7 @@ EHSJournal.utils.api = {
             
             if (response.status === 401) {
                 // Unauthorized - redirect to login
-                window.location.href = '/auth/login';
+                window.location.href = '/login'; // FIX: corrected from '/auth/login'
                 return null;
             }
             
