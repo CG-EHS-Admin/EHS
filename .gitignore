@@ -5,7 +5,19 @@ __pycache__/
 
 # C extensions
 *.so
+# Ignore SQLite database file
+ehs_journal.db
 
+# Ignore Python cache and compiled files
+__pycache__/
+*.pyc
+
+# Ignore virtual environment folder
+venv/
+env/
+
+# Ignore environment variables
+.env
 # Distribution / packaging
 .Python
 build/
