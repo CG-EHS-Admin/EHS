@@ -1,5 +1,5 @@
 """
-Input validation utilities. 
+Input validation utilities
 """
 
 from typing import Optional, List, Dict, Any
