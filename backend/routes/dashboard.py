@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from backend.auth.auth_handler import get_current_user
+from backend.auth.jwt_handler import get_current_user
 
 router = APIRouter(
     prefix="/api/dashboard",
