@@ -5,7 +5,7 @@ from typing import List, Optional
 from backend.database.db import get_db
 from backend.models.equipment import Equipment
 from backend.schemas.equipment import EquipmentCreate, EquipmentResponse, EquipmentUpdate
-from backend.auth.auth_handler import get_current_user
+from backend.auth.jwt_handler import get_current_user
 
 router = APIRouter(
     prefix="/api/equipment",
