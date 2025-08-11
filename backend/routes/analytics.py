@@ -9,7 +9,7 @@ from backend.models.standard import Standard
 from backend.models.equipment import Equipment
 from backend.models.maintenance import Maintenance
 from backend.models.waste import Waste
-from backend.auth.auth_handler import get_current_user
+from backend.auth.jwt_handler import get_current_user
 
 router = APIRouter(
     prefix="/api/analytics",
