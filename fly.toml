@@ -1,10 +1,10 @@
-# fly.toml app configuration file generated for ehs-electronic-journal on 2025-08-11T21:08:35Z
+# fly.toml app configuration file generated for ehs-electronic-journal on 2025-08-11T23:45:34Z
 #
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 #
 
 app = 'ehs-electronic-journal'
-primary_region = 'atl'
+primary_region = 'iad'
 
 [build]
 
