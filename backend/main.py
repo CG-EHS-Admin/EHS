@@ -1,6 +1,8 @@
-from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi import FastAPI, Depends, HTTPException, status, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from fastapi.responses import HTMLResponse
 import os
 
 # Import dependencies for database initialization
@@ -12,6 +14,8 @@ from backend.auth.jwt_handler import get_current_user
 # Import routes
 from backend.routes import auth, dashboard, chemical, reagent, standard, equipment, maintenance, analytics, waste
 
+# Add template configuration
+templates = Jinja2Templates(directory="frontend/templates")
 # Create tables if they don't exist
 Base.metadata.create_all(bind=engine)
 
@@ -68,3 +72,21 @@ if __name__ == "__main__":
     import uvicorn
     # Make sure to bind to 0.0.0.0 for Fly.io deployment
     uvicorn.run("backend.main:app", host="0.0.0.0", port=8000, reload=True)
+# Add route to serve login page
+@app.get("/login", response_class=HTMLResponse)
+async def login_page(request: Request):
+    return templates.TemplateResponse("auth/login.html", {"request": request})
+
+# Add route to serve dashboard
+@app.get("/dashboard", response_class=HTMLResponse)
+async def dashboard_page(request: Request):
+    return templates.TemplateResponse("dashboard/dashboard.html", {"request": request})
+
+# Redirect root to login
+@app.get("/")
+async def root():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url="/login")
+
+# Mount static files
+app.mount("/static", StaticFiles(directory="frontend/static"), name="static")
