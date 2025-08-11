@@ -18,20 +18,13 @@ os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
 def _import_app_module():
     """
     Import the module containing the FastAPI 'app'.
-    The provided snippet shows the code appears in tests/conftest.py, which is atypical.
-    We try to import tests.conftest as a regular module. If this fails due to pytest's special handling,
-    we fall back to importing as a package resource via importlib machinery.
+    Import the main application module.
     """
     try:
-        mod = importlib.import_module("tests.conftest")
+        mod = importlib.import_module("backend.main")
     except Exception as e:
-        # As a fallback, try importing 'conftest' at repo root if tests package isn't treated as a package.
-        try:
-            mod = importlib.import_module("conftest")
-        except Exception:
-            raise e from None
+        raise ImportError(f"Could not import backend.main: {e}") from e
     return mod
-
 @pytest.fixture(scope="session")
 def app_module():
     # Prepare directories expected by the module under test (already created by changeScript)
