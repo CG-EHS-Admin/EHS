@@ -21,64 +21,66 @@
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Sidebar -->
     {% if current_user %}
-    <aside class="sidebar">
+    <aside id="sidebar" class="sidebar">
         <div class="sidebar-header">
             <div class="sidebar-logo">
                 <i class="fas fa-flask"></i>
                 <span class="sidebar-title">EHS Journal</span>
             </div>
-            <button class="sidebar-toggle" id="sidebarToggle">
+            <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Toggle sidebar">
                 <i class="fas fa-bars"></i>
             </button>
         </div>
-        
-        <div class="sidebar-content">
-            <nav class="sidebar-nav">
-                <ul>
-                    <li class="nav-item">
-                        <a href="/dashboard" class="nav-link {% if request.path == '/dashboard' %}active{% endif %}">
-                            <i class="fas fa-tachometer-alt"></i>
-                            <span>Dashboard</span>
-                        </a>
-                    </li>
-                    
-                    <li class="nav-item">
-                        <a href="/chemicals" class="nav-link {% if '/chemicals' in request.path %}active{% endif %}">
-                            <i class="fas fa-flask"></i>
-                            <span>Chemical Inventory</span>
-                        </a>
-                    </li>
-                    
-                    <li class="nav-item">
-                        <a href="/reagents" class="nav-link {% if '/reagents' in request.path %}active{% endif %}">
-                            <i class="fas fa-vial"></i>
-                            <span>Reagents</span>
-                        </a>
-                    </li>
-                    
-                    <li class="nav-item">
-                        <a href="/standards" class="nav-link {% if '/standards' in request.path %}active{% endif %}">
-                            <i class="fas fa-balance-scale"></i>
-                            <span>Standards</span>
-                        </a>
-                    </li>
-                    
-                    <li class="nav-item">
-                        <a href="/equipment" class="nav-link {% if '/equipment' in request.path %}active{% endif %}">
-                            <i class="fas fa-toolbox"></i>
-                            <span>Equipment</span>
-                        </a>
-                    </li>
-                    
-                    <li class="nav-item">
-                        <a href="/maintenance" class="nav-link {% if '/maintenance' in request.path %}active{% endif %}">
-                            <i class="fas fa-wrench"></i>
-                            <span>Maintenance</span>
-                        </a>
-                    </li>
-                    
-                    <li class="nav-item">
-                        <a href="/analytics" class="nav-link {% if '/analytics' in request.path %}active{% endif %}">
-                            <i class="fas fa-chart-line"></i>
+        <nav class="sidebar-nav">
+            <ul>
+                <li class="nav-item">
+                    <a href="/dashboard" class="nav-link {% if request.path == '/dashboard' %}active{% endif %}">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/chemicals" class="nav-link {% if '/chemicals' in request.path %}active{% endif %}">
+                        <i class="fas fa-flask"></i>
+                        <span>Chemical Inventory</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/reagents" class="nav-link {% if '/reagents' in request.path %}active{% endif %}">
+                        <i class="fas fa-vial"></i>
+                        <span>Reagents</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/standards" class="nav-link {% if '/standards' in request.path %}active{% endif %}">
+                        <i class="fas fa-balance-scale"></i>
+                        <span>Standards</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/equipment" class="nav-link {% if '/equipment' in request.path %}active{% endif %}">
+                        <i class="fas fa-toolbox"></i>
+                        <span>Equipment</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/maintenance" class="nav-link {% if '/maintenance' in request.path %}active{% endif %}">
+                        <i class="fas fa-wrench"></i>
+                        <span>Maintenance</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/analytics" class="nav-link {% if '/analytics' in request.path %}active{% endif %}">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+    {% endif %}
+    <!-- The rest of your page content goes here -->
+    {% block content %}{% endblock %}
+</body>
+</html>
