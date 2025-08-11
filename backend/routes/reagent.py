@@ -5,7 +5,7 @@ from typing import List, Optional
 from backend.database.db import get_db
 from backend.models.reagent import Reagent
 from backend.schemas.reagent import ReagentCreate, ReagentResponse, ReagentUpdate
-from backend.auth.auth_handler import get_current_user
+from backend.auth.jwt_handler import get_current_user
 
 router = APIRouter(
     prefix="/api/reagents",
