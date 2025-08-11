@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from backend.database.db import get_db
 from backend.models.user import User
 from backend.schemas.user import UserCreate, UserLogin, UserResponse
-from backend.auth.auth_handler import verify_password, create_access_token, get_password_hash
+from backend.auth.jwt_handler import verify_password, create_access_token, get_password_hash
 
 router = APIRouter(
     prefix="/api/auth",
