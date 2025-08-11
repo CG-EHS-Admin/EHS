@@ -521,3 +521,41 @@ document.head.appendChild(style);
 document.addEventListener('DOMContentLoaded', function() {
     EHSJournal.utils.modal.init();
 });
+// Handle login form submission via AJAX
+document.addEventListener('DOMContentLoaded', function() {
+    const loginForm = document.getElementById('loginForm');
+    if (loginForm) {
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(loginForm);
+            const credentials = {
+                username: formData.get('username'),
+                password: formData.get('password')
+            };
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(credentials)
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    localStorage.setItem('access_token', data.access_token);
+                    localStorage.setItem('username', data.username);
+                    localStorage.setItem('role', data.role);
+                    window.location.href = '/dashboard';
+                } else {
+                    const error = await response.json();
+                    alert('Login failed: ' + (error.detail || 'Invalid credentials'));
+                }
+            } catch (error) {
+                alert('Network error: ' + error.message);
+            }
+        });
+    }
+});
