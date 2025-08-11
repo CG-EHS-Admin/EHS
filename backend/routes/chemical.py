@@ -5,7 +5,7 @@ from typing import List, Optional
 from backend.database.db import get_db
 from backend.models.chemical import Chemical
 from backend.schemas.chemical import ChemicalCreate, ChemicalResponse, ChemicalUpdate
-from backend.auth.auth_handler import get_current_user
+from backend.auth.jwt_handler import get_current_user
 
 router = APIRouter(
     prefix="/api/chemicals",
