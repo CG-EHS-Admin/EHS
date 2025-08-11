@@ -1,5 +1,6 @@
 # Core dependencies
 alembic==1.12.1
+email-validator
 annotated-types==0.7.0
 anyio==3.7.1
 bcrypt==4.3.0
@@ -62,3 +63,4 @@ qrcode==8.0
 # MS SQL Server support
 pyodbc==5.1.0
 SQLAlchemy[mssql]==2.0.23
+
