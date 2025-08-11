@@ -13,7 +13,9 @@ def install_requirements():
         'python-jose[cryptography]==3.3.0',
         'passlib[bcrypt]==1.7.4',
         'python-multipart==0.0.6',
-        'pydantic==2.5.0'
+        'pydantic==2.5.0',
+        'jinja2==3.1.2',
+        'aiofiles==23.2.1'
     ]
     
     for req in requirements:
@@ -69,10 +71,9 @@ def start_server():
     print("🚀 Starting EHS Electronic Journal System...")
     print("📍 Server will be available at: http://localhost:8000")
     print("👤 Login: admin / admin123!")
-    print("⏰ Current Time (EST): " + "08/05/2025 4:39 PM")
     
-    # Start uvicorn server
-    os.system('uvicorn main:app --host 0.0.0.0 --port 8000 --reload')
+    # Start uvicorn server with correct module path
+    os.system('uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload')
 
 def main():
     print("🔬 EHS Electronic Journal System Launcher")
