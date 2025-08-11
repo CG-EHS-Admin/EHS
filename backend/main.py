@@ -42,15 +42,15 @@ app.add_middleware(
 )
 
 # Include routers
-app.include_router(auth.router)
-app.include_router(dashboard.router)
-app.include_router(chemical.router)
-app.include_router(reagent.router)
-app.include_router(standard.router)
-app.include_router(equipment.router)
-app.include_router(maintenance.router)
-app.include_router(analytics.router)
-app.include_router(waste.router)
+app.include_router(auth)
+app.include_router(dashboard)
+app.include_router(chemical)
+app.include_router(reagent)
+app.include_router(standard)
+app.include_router(equipment)
+app.include_router(maintenance)
+app.include_router(analytics)
+app.include_router(waste)
 
 # Mount static files for frontend
 frontend_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "build")
