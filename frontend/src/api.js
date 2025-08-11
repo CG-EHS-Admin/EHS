@@ -11,6 +11,6 @@ const api = axios.create({
 
 // Example usage
 export const fetchUsers = () => api.get("/users");
-export const login = (credentials) => api.post("/auth/login", credentials);
+export const login = (credentials) => api.post("/api/auth/login", credentials);
 
 export default api;
