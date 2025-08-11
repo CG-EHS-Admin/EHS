@@ -8,8 +8,7 @@ from backend.database.db import engine, Base, SessionLocal, get_db
 from sqlalchemy.orm import Session
 
 # Import auth handler
-from backend.auth.auth_handler import get_current_user
-
+from backend.auth.jwt_handler import get_current_user
 # Import routes
 from backend.routes import auth, dashboard, chemical, reagent, standard, equipment, maintenance, analytics, waste
 
