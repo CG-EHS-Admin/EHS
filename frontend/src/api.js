@@ -11,6 +11,6 @@ const api = axios.create({
 
 // Corrected login endpoint
 export const fetchUsers = () => api.get("/api/users");
-export const login = (credentials) => api.post("/api/auth/login", credentials);
+export const login = (credentials) => api.post("api/auth/login.html", credentials);
 
 export default api;
