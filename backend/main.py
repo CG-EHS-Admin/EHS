@@ -20,9 +20,11 @@ templates = Jinja2Templates(directory="frontend/templates")
 Base.metadata.create_all(bind=engine)
 
 # Initialize FastAPI app
-app = FastAPI(title="EHS Electronic Journal", 
-              description="An electronic lab notebook application for managing laboratory data",
-              version="1.0.0")
+app = FastAPI(
+    title="EHS Electronic Journal",
+    description="An electronic lab notebook application for managing laboratory data",
+    version="1.0.0"
+)
 
 # Configure CORS
 origins = [
@@ -52,10 +54,8 @@ app.include_router(maintenance)
 app.include_router(analytics)
 app.include_router(waste)
 
-# Mount static files for frontend
-frontend_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "build")
-if os.path.exists(frontend_path):
-    app.mount("/", StaticFiles(directory=frontend_path, html=True), name="frontend")
+# Mount static files (CSS, JS, images, favicon, etc.)
+app.mount("/static", StaticFiles(directory="frontend/static"), name="static")
 
 @app.get("/api/health", tags=["health"])
 def health_check():
@@ -67,11 +67,6 @@ def get_current_user_info(current_user = Depends(get_current_user)):
     """Get information about the currently authenticated user"""
     return current_user
 
-# Main entry point
-if __name__ == "__main__":
-    import uvicorn
-    # Make sure to bind to 0.0.0.0 for Fly.io deployment
-    uvicorn.run("backend.main:app", host="0.0.0.0", port=8000, reload=True)
 # Add route to serve login page
 @app.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
@@ -88,5 +83,8 @@ async def root():
     from fastapi.responses import RedirectResponse
     return RedirectResponse(url="/login")
 
-# Mount static files
-app.mount("/static", StaticFiles(directory="frontend/static"), name="static")
+# Main entry point
+if __name__ == "__main__":
+    import uvicorn
+    # Make sure to bind to 0.0.0.0 for Fly.io deployment
+    uvicorn.run("backend.main:app", host="0.0.0.0", port=8000, reload=True)
