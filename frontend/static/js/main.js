@@ -143,43 +143,41 @@ EHSJournal.utils.api = {
      * Make an authenticated API request
      */
     async request(url, options = {}) {
-        const token = this.getAuthToken();
-        
-        const defaultOptions = {
-            headers: {
-                'Content-Type': 'application/json',
-                ...(token && { 'Authorization': `Bearer ${token}` })
-            }
+        const token = localStorage.getItem('access_token');
+        const defaultHeaders = {
+            'Content-Type': 'application/json',
         };
-        
+        if (token) {
+            defaultHeaders['Authorization'] = `Bearer ${token}`;
+        }
+
         const mergedOptions = {
-            ...defaultOptions,
             ...options,
             headers: {
-                ...defaultOptions.headers,
-                ...options.headers
+                ...defaultHeaders,
+                ...(options.headers || {})
             }
         };
-        
+
         try {
             const response = await fetch(url, mergedOptions);
-            
+
             if (response.status === 401) {
                 // Unauthorized - redirect to login
                 window.location.href = '/auth/login';
                 return null;
             }
-            
+
             if (!response.ok) {
                 const errorData = await response.json().catch(() => null);
                 throw new Error(errorData?.detail || `HTTP ${response.status}`);
             }
-            
+
             const contentType = response.headers.get('content-type');
             if (contentType && contentType.includes('application/json')) {
                 return await response.json();
             }
-            
+
             return response;
         } catch (error) {
             console.error('API request failed:', error);
@@ -187,28 +185,14 @@ EHSJournal.utils.api = {
             throw error;
         }
     },
-    
-    /**
-     * Get authentication token from cookie
-     */
-    getAuthToken() {
-        const cookies = document.cookie.split(';');
-        for (let cookie of cookies) {
-            const [name, value] = cookie.trim().split('=');
-            if (name === 'access_token') {
-                return value.replace('Bearer ', '');
-            }
-        }
-        return null;
-    },
-    
+
     /**
      * GET request
      */
     async get(url) {
         return this.request(url, { method: 'GET' });
     },
-    
+
     /**
      * POST request
      */
@@ -218,7 +202,7 @@ EHSJournal.utils.api = {
             body: JSON.stringify(data)
         });
     },
-    
+
     /**
      * PUT request
      */
@@ -228,7 +212,7 @@ EHSJournal.utils.api = {
             body: JSON.stringify(data)
         });
     },
-    
+
     /**
      * DELETE request
      */
@@ -269,293 +253,12 @@ EHSJournal.utils.validation = {
         }
         return errors;
     },
-    
+
     /**
      * Show field validation error
      */
-    showFieldError(fieldName, message) {
-        const field = document.querySelector(`[name="${fieldName}"]`);
-        if (!field) return;
-        
-        // Remove existing error
-        const existingError = field.parentNode.querySelector('.form-error');
-        if (existingError) existingError.remove();
-        
-        // Add error class to field
-        field.classList.add('error');
-        
-        // Add error message
-        const errorDiv = document.createElement('div');
-        errorDiv.className = 'form-error';
-        errorDiv.textContent = message;
-        field.parentNode.appendChild(errorDiv);
-    },
-    
-    /**
-     * Clear field validation error
-     */
-    clearFieldError(fieldName) {
-        const field = document.querySelector(`[name="${fieldName}"]`);
-        if (!field) return;
-        
-        field.classList.remove('error');
-        const errorDiv = field.parentNode.querySelector('.form-error');
-        if (errorDiv) errorDiv.remove();
-    },
-    
-    /**
-     * Clear all form errors
-     */
-    clearFormErrors(form) {
-        form.querySelectorAll('.form-control.error').forEach(field => {
-            field.classList.remove('error');
-        });
-        form.querySelectorAll('.form-error').forEach(error => {
-            error.remove();
-        });
+    showFieldError(field, message) {
+        // Custom implementation
+        alert(`${field}: ${message}`);
     }
 };
-
-/**
- * Date and time utilities
- */
-EHSJournal.utils.datetime = {
-    /**
-     * Format date to EST display format (MM/DD/YYYY H:MM AM/PM)
-     */
-    formatDateEST(date) {
-        if (!date) return '';
-        
-        const d = new Date(date);
-        return d.toLocaleString('en-US', {
-            timeZone: 'America/New_York',
-            month: '2-digit',
-            day: '2-digit',
-            year: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit',
-            hour12: true
-        });
-    },
-    
-    /**
-     * Format date to EST date only (MM/DD/YYYY)
-     */
-    formatDateOnlyEST(date) {
-        if (!date) return '';
-        
-        const d = new Date(date);
-        return d.toLocaleDateString('en-US', {
-            timeZone: 'America/New_York',
-            month: '2-digit',
-            day: '2-digit',
-            year: 'numeric'
-        });
-    },
-    
-    /**
-     * Get current EST time
-     */
-    getCurrentEST() {
-        return new Date().toLocaleString('en-US', {
-            timeZone: 'America/New_York',
-            month: '2-digit',
-            day: '2-digit',
-            year: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit',
-            hour12: true
-        });
-    }
-};
-
-/**
- * Modal utilities
- */
-EHSJournal.utils.modal = {
-    /**
-     * Show modal
-     */
-    show(modalId) {
-        const modal = document.getElementById(modalId);
-        if (modal) {
-            modal.classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-    },
-    
-    /**
-     * Hide modal
-     */
-    hide(modalId) {
-        const modal = document.getElementById(modalId);
-        if (modal) {
-            modal.classList.remove('active');
-            document.body.style.overflow = '';
-        }
-    },
-    
-    /**
-     * Initialize modal close handlers
-     */
-    init() {
-        // Close modal when clicking overlay
-        document.querySelectorAll('.modal-overlay').forEach(overlay => {
-            overlay.addEventListener('click', function(e) {
-                if (e.target === this) {
-                    this.classList.remove('active');
-                    document.body.style.overflow = '';
-                }
-            });
-        });
-        
-        // Close modal when clicking close button
-        document.querySelectorAll('.modal-close').forEach(button => {
-            button.addEventListener('click', function() {
-                const modal = this.closest('.modal-overlay');
-                if (modal) {
-                    modal.classList.remove('active');
-                    document.body.style.overflow = '';
-                }
-            });
-        });
-        
-        // Close modal with Escape key
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                const activeModal = document.querySelector('.modal-overlay.active');
-                if (activeModal) {
-                    activeModal.classList.remove('active');
-                    document.body.style.overflow = '';
-                }
-            }
-        });
-    }
-};
-
-/**
- * Table utilities
- */
-EHSJournal.utils.table = {
-    /**
-     * Make table sortable
-     */
-    makeSortable(tableId) {
-        const table = document.getElementById(tableId);
-        if (!table) return;
-        
-        const headers = table.querySelectorAll('th[data-sortable]');
-        headers.forEach(header => {
-            header.style.cursor = 'pointer';
-            header.innerHTML += ' <i class="fas fa-sort"></i>';
-            
-            header.addEventListener('click', () => {
-                this.sortTable(table, header.cellIndex, header.dataset.type || 'string');
-            });
-        });
-    },
-    
-    /**
-     * Sort table by column
-     */
-    sortTable(table, columnIndex, dataType) {
-        const tbody = table.querySelector('tbody');
-        const rows = Array.from(tbody.querySelectorAll('tr'));
-        
-        rows.sort((a, b) => {
-            const aValue = a.cells[columnIndex].textContent.trim();
-            const bValue = b.cells[columnIndex].textContent.trim();
-            
-            if (dataType === 'number') {
-                return parseFloat(aValue) - parseFloat(bValue);
-            } else if (dataType === 'date') {
-                return new Date(aValue) - new Date(bValue);
-            } else {
-                return aValue.localeCompare(bValue);
-            }
-        });
-        
-        // Clear and re-append rows
-        tbody.innerHTML = '';
-        rows.forEach(row => tbody.appendChild(row));
-    }
-};
-
-// CSS animations
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes slideUp {
-        from {
-            opacity: 1;
-            transform: translateY(0);
-            max-height: 100px;
-        }
-        to {
-            opacity: 0;
-            transform: translateY(-20px);
-            max-height: 0;
-            padding: 0;
-            margin: 0;
-        }
-    }
-    
-    @keyframes fadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
-    }
-    
-    @keyframes slideDown {
-        from {
-            opacity: 0;
-            transform: translateY(-20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-`;
-document.head.appendChild(style);
-
-// Initialize modal utilities when DOM is ready
-document.addEventListener('DOMContentLoaded', function() {
-    EHSJournal.utils.modal.init();
-});
-// Handle login form submission via AJAX
-document.addEventListener('DOMContentLoaded', function() {
-    const loginForm = document.getElementById('loginForm');
-    if (loginForm) {
-        loginForm.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            const formData = new FormData(loginForm);
-            const credentials = {
-                username: formData.get('username'),
-                password: formData.get('password')
-            };
-            
-            try {
-                const response = await fetch('/api/auth/login', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(credentials)
-                });
-                
-                if (response.ok) {
-                    const data = await response.json();
-                    localStorage.setItem('access_token', data.access_token);
-                    localStorage.setItem('username', data.username);
-                    localStorage.setItem('role', data.role);
-                    window.location.href = '/dashboard';
-                } else {
-                    const error = await response.json();
-                    alert('Login failed: ' + (error.detail || 'Invalid credentials'));
-                }
-            } catch (error) {
-                alert('Network error: ' + error.message);
-            }
-        });
-    }
-});
