@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const password = loginForm.elements['password'].value;
 
             try {
+                // FIXED: Use the correct API endpoint
                 const data = await EHSJournal.utils.api.post('/api/auth/login', { username, password });
                 if (data && data.access_token) {
                     localStorage.setItem('access_token', data.access_token);
