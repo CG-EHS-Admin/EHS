@@ -70,7 +70,7 @@ def get_current_user_info(current_user = Depends(get_current_user)):
 # Add route to serve login page (public, no auth required)
 @app.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
-    return templates.TemplateResponse("auth/login.html", {"request": request, "current_user": None})
+    return templates.TemplateResponse("api/auth/login.html", {"request": request, "current_user": None})
 
 # Add route to serve dashboard (requires authentication)
 @app.get("/dashboard", response_class=HTMLResponse)
