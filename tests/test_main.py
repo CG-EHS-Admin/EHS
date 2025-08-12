@@ -125,7 +125,7 @@ def test_user_me_returns_overridden_user(client, app):
     def fake_user():
         return {"id": "u123", "username": "alice@example.com", "roles": ["admin"]}
 
-    from backend.main import get_current_user as imported_dep  # for name consistency, not used directly
+    from backend.auth.jwt_handler import get_current_user as imported_dep
     app.dependency_overrides[imported_dep] = fake_user
 
     try:
