@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 # We attempt the canonical paths; adjust if your project uses different module paths.
 try:
     from backend.routes.auth import router
-except Exception:
+except (ImportError, ModuleNotFoundError):
     # Fallback: if router is located elsewhere, consider adjusting this import manually.
     # For CI, keep tests importable even if this fallback is hit at collection time.
     router = None
