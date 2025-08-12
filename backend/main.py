@@ -70,12 +70,14 @@ def get_current_user_info(current_user = Depends(get_current_user)):
 # Add route to serve login page
 @app.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
-    return templates.TemplateResponse("auth/login.html", {"request": request})
+    # Pass current_user=None for public page
+    return templates.TemplateResponse("auth/login.html", {"request": request, "current_user": None})
 
 # Add route to serve dashboard
 @app.get("/dashboard", response_class=HTMLResponse)
-async def dashboard_page(request: Request):
-    return templates.TemplateResponse("dashboard/dashboard.html", {"request": request})
+async def dashboard_page(request: Request, current_user=Depends(get_current_user)):
+    # Pass current_user for authenticated page
+    return templates.TemplateResponse("dashboard/dashboard.html", {"request": request, "current_user": current_user})
 
 # Redirect root to login
 @app.get("/")
