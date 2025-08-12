@@ -27,6 +27,7 @@ UserBase = UserCreate = UserLogin = UserResponse = None  # type: ignore
 _import_errors = []  # collect import errors for debugging if none work
 
 for _path in (
+    "backend.schemas.user",
     "app.schemas.user",
     "src.schemas.user",
     "schemas.user",
