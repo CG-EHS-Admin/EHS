@@ -74,8 +74,8 @@ if any(v is None for v in (UserBase, UserCreate, UserLogin, UserResponse)):
         is_active: bool
         created_at: datetime
 
-        class Config:
-            orm_mode = True
+    class Config:
+        from_attributes = True  # Pydantic V2 compatibility
 
     UserBase, UserCreate, UserLogin, UserResponse = _UserBase, _UserCreate, _UserLogin, _UserResponse  # type: ignore
 
