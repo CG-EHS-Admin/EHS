@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             try {
                 // FIXED: Use the correct API endpoint
-                const data = await EHSJournal.utils.api.post('/api/auth/login', { username, password });
+                const data = await EHSJournal.utils.api.post('api/auth/login.html', { username, password });
                 if (data && data.access_token) {
                     localStorage.setItem('access_token', data.access_token);
                     window.location.href = '/dashboard';
