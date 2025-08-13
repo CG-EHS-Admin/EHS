@@ -26,9 +26,10 @@ from backend.models.standards import (
     MercuryStandardsPrepLog, MercuryStandardsPrepLogHistory
 )
 
-# Equipment and pipettes
+# Equipment and infrastructure
 from backend.models.equipment import (
-    Equipment, PipetteLog, WaterConductivityTests
+    Equipment, PipetteLog, BalanceLog,
+    WaterConductivityTests, WaterAccessPoint
 )
 
 # Maintenance
@@ -59,7 +60,8 @@ __all__ = [
     "MercuryStandardsPrepLog", "MercuryStandardsPrepLogHistory",
 
     # Equipment models
-    "Equipment", "PipetteLog", "WaterConductivityTests",
+    "Equipment", "PipetteLog", "BalanceLog",
+    "WaterConductivityTests", "WaterAccessPoint",
 
     # Maintenance models
     "ICPOESMaintenanceLog", "ICPOESMaintenanceHistory",

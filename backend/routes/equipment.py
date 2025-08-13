@@ -1,67 +1,116 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
-from backend.database import get_db
-from backend.models.equipment import Equipment
 from pydantic import BaseModel
+from backend.database import get_db
+from backend.models import (
+    Equipment, PipetteLog, BalanceLog,
+    WaterConductivityTests, WaterAccessPoint
+)
 
-router = APIRouter()
+router = APIRouter(prefix="/equipment", tags=["Equipment"])
+
+# ---------------- Equipment ----------------
 
 class EquipmentCreate(BaseModel):
-    equipment_name: str
-    model_number: str = None
-    serial_number: str = None
-    manufacturer: str = None
-    equipment_type: str
-    location: str = None
-    purchase_date: str = None
-    warranty_expiration: str = None
-    calibration_frequency: int = None
-    last_calibration: str = None
-    calibrated_by: int = None
-    next_calibration_due: str = None
-    calibration_status: str = None
-    service_provider: str = None
-    service_contact: str = None
-    last_service_date: str = None
-    next_service_due: str = None
+    name: str
+    serial_number: str
+    location: str | None = None
+    status: str | None = None
+    notes: str | None = None
     is_active: bool = True
-    is_in_service: bool = True
-    notes: str = None
 
 @router.get("/equipment", response_model=List[dict])
 def list_equipment(db: Session = Depends(get_db)):
     return [e.to_dict() for e in db.query(Equipment).all()]
 
-@router.get("/equipment/{equipment_id}", response_model=dict)
-def get_equipment(equipment_id: int, db: Session = Depends(get_db)):
-    equipment = db.query(Equipment).get(equipment_id)
-    if not equipment:
-        raise HTTPException(status_code=404, detail="Equipment not found")
-    return equipment.to_dict()
-
 @router.post("/equipment", response_model=dict, status_code=status.HTTP_201_CREATED)
-def create_equipment(equipment: EquipmentCreate, db: Session = Depends(get_db)):
-    eq = Equipment(**equipment.dict())
-    db.add(eq)
+def create_equipment(data: EquipmentCreate, db: Session = Depends(get_db)):
+    e = Equipment(**data.dict())
+    db.add(e)
     db.commit()
-    db.refresh(eq)
-    return eq.to_dict()
+    db.refresh(e)
+    return e.to_dict()
 
-@router.put("/equipment/{equipment_id}", response_model=dict)
-def update_equipment(equipment_id: int, equipment: EquipmentCreate, db: Session = Depends(get_db)):
-    eq = db.query(Equipment).get(equipment_id)
-    if not eq:
-        raise HTTPException(status_code=404, detail="Equipment not found")
-    for k, v in equipment.dict().items():
-        setattr(eq, k, v)
-    db.commit()
-    return eq.to_dict()
+# ---------------- Pipette Log ----------------
 
-@router.delete("/equipment/{equipment_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_equipment(equipment_id: int, db: Session = Depends(get_db)):
-    eq = db.query(Equipment).get(equipment_id)
-    if not eq:
-        raise HTTPException(status_code=404, detail="Equipment not found")
-    db.delete(eq)
+class PipetteCreate(BaseModel):
+    pipette_id: str
+    calibration_date: str
+    calibrated_by: int
+    notes: str | None = None
+    is_active: bool = True
+
+@router.get("/pipettes", response_model=List[dict])
+def list_pipettes(db: Session = Depends(get_db)):
+    return [p.to_dict() for p in db.query(PipetteLog).all()]
+
+@router.post("/pipettes", response_model=dict, status_code=status.HTTP_201_CREATED)
+def create_pipette(data: PipetteCreate, db: Session = Depends(get_db)):
+    p = PipetteLog(**data.dict())
+    db.add(p)
     db.commit()
+    db.refresh(p)
+    return p.to_dict()
+
+# ---------------- Balance Log ----------------
+
+class BalanceCreate(BaseModel):
+    balance_id: str
+    calibration_date: str
+    calibrated_by: int
+    notes: str | None = None
+    is_active: bool = True
+
+@router.get("/balances", response_model=List[dict])
+def list_balances(db: Session = Depends(get_db)):
+    return [b.to_dict() for b in db.query(BalanceLog).all()]
+
+@router.post("/balances", response_model=dict, status_code=status.HTTP_201_CREATED)
+def create_balance(data: BalanceCreate, db: Session = Depends(get_db)):
+    b = BalanceLog(**data.dict())
+    db.add(b)
+    db.commit()
+    db.refresh(b)
+    return b.to_dict()
+
+# ---------------- Water Conductivity ----------------
+
+class ConductivityCreate(BaseModel):
+    test_date: str
+    location: str
+    conductivity: float
+    units: str
+    tested_by: int
+    notes: str | None = None
+
+@router.get("/conductivity", response_model=List[dict])
+def list_conductivity(db: Session = Depends(get_db)):
+    return [w.to_dict() for w in db.query(WaterConductivityTests).all()]
+
+@router.post("/conductivity", response_model=dict, status_code=status.HTTP_201_CREATED)
+def create_conductivity(data: ConductivityCreate, db: Session = Depends(get_db)):
+    w = WaterConductivityTests(**data.dict())
+    db.add(w)
+    db.commit()
+    db.refresh(w)
+    return w.to_dict()
+
+# ---------------- Water Access Point ----------------
+
+class AccessPointCreate(BaseModel):
+    location: str
+    description: str | None = None
+    is_active: bool = True
+
+@router.get("/access-points", response_model=List[dict])
+def list_access_points(db: Session = Depends(get_db)):
+    return [a.to_dict() for a in db.query(WaterAccessPoint).all()]
+
+@router.post("/access-points", response_model=dict, status_code=status.HTTP_201_CREATED)
+def create_access_point(data: AccessPointCreate, db: Session = Depends(get_db)):
+    a = WaterAccessPoint(**data.dict())
+    db.add(a)
+    db.commit()
+    db.refresh(a)
+    return a.to_dict()
