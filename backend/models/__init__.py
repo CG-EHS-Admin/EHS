@@ -34,6 +34,7 @@ from backend.models.equipment import (
 
 # Maintenance
 from backend.models.maintenance import (
+    ICPOESMaintenance,  # ✅ Newly added
     ICPOESMaintenanceLog, ICPOESMaintenanceHistory,
     MaintenanceType, MaintenanceStatus
 )
@@ -64,6 +65,7 @@ __all__ = [
     "WaterConductivityTests", "WaterAccessPoint",
 
     # Maintenance models
+    "ICPOESMaintenance",  # ✅ Newly added
     "ICPOESMaintenanceLog", "ICPOESMaintenanceHistory",
     "MaintenanceType", "MaintenanceStatus"
 ]

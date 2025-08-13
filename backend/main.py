@@ -10,7 +10,7 @@ from backend.routes import (
     graph_presets, icp_oes_maintenance, icpoes_hno3_icv, icpoes_tclp_icv,
     mercury_reagents_log, mercury_standards_prep_log, mm_reagents, mm_standards,
     pb_lcs_wipe, pb_reagents, tclp_reagents, users, waste_boxes,
-    waste_items
+    waste_items, maintenance  # ✅ Newly added
 )
 from backend.utils.timezone_utils import get_est_time
 
@@ -49,6 +49,7 @@ app.include_router(tclp_reagents.router)
 app.include_router(users.router)
 app.include_router(waste_boxes.router)
 app.include_router(waste_items.router)
+app.include_router(maintenance.router)  # ✅ New ICPOESMaintenance route
 
 # Health check endpoint
 @app.get("/health")
