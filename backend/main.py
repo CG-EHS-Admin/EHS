@@ -80,7 +80,6 @@ else:
 # def read_root(request: Request):
 #     est_time = get_est_time()
 #     return templates.TemplateResponse("index.html", {"request": request, "time": est_time})
-
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("backend.main:app", host="0.0.0.0", port=8000, reload=False)

@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
 from backend.database import get_db
-from backend.models.user import User, UserRole
+from backend.models.users import User
+from backend.models.roles import Role
 from backend.auth.jwt_handler import (
     authenticate_user,
     create_access_token,

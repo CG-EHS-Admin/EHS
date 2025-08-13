@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
 from backend.database import get_db
-from backend.models.chemical_inventory_log import ChemicalInventoryLog
+from backend.models.chemical_inventory import ChemicalInventoryLog
 from pydantic import BaseModel
 
 router = APIRouter()

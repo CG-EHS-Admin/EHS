@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 import os
 
 from backend.database import get_db
-from backend.models.user import User, UserRole
+from backend.models.users import User
+from backend.models.roles import Role
 from backend.utils.timezone_utils import get_current_timestamp_utc
 
 # JWT Configuration
