@@ -2,42 +2,28 @@
 Analytics models for dashboard graphs, presets, and configuration
 """
 
-from sqlalchemy import Column, Integer, String, Text, DateTime, Boolean, ForeignKey, JSON, Numeric
+from sqlalchemy import Column, Integer, String, Text, DateTime, Boolean, ForeignKey, Numeric
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from backend.database import Base
 
+## GraphPreset model matches "graph_presets" table
 class GraphPreset(Base):
-    """Store graph presets for customizable dashboard analytics"""
     __tablename__ = "graph_presets"
-    
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
-    
-    # Graph configuration
-    graph_type = Column(String(50), nullable=False)  # line, bar, area, candlestick, etc.
-    x_axis_field = Column(String(100), nullable=False)  # data field for X axis
-    y_axis_field = Column(String(100), nullable=False)  # data field for Y axis
-    data_source = Column(String(100), nullable=False)  # chemical_inventory, waste, reagents, etc.
-    
-    # Visual configuration
-    config = Column(JSON, nullable=True)  # Stores graph styling, colors, etc.
-    
-    # User and sharing
+    graph_type = Column(String(50), nullable=False)
+    x_axis_field = Column(String(100), nullable=False)
+    y_axis_field = Column(String(100), nullable=False)
+    data_source = Column(String(100), nullable=False)
+    config = Column(Text, nullable=True)  ## Use Text for config to match your SQL
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
-    is_public = Column(Boolean, default=False)  # Can other users see this preset
-    
-    # Timestamps
+    is_public = Column(Boolean, default=False)
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now(), nullable=False)
-    
-    # Relationships
     creator = relationship("User", foreign_keys=[created_by])
-    
-    def __repr__(self):
-        return f"<GraphPreset(id={self.id}, name='{self.name}', type='{self.graph_type}')>"
-    
+
     def to_dict(self):
         return {
             "id": self.id,
@@ -54,39 +40,27 @@ class GraphPreset(Base):
             "updated_at": self.updated_at.isoformat() if self.updated_at else None
         }
 
+## DashboardReminder model matches "dashboard_reminders" table
 class DashboardReminder(Base):
-    """Reminders and events for dashboard"""
     __tablename__ = "dashboard_reminders"
-    
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
-    reminder_type = Column(String(50), nullable=False)  # event, reminder, deadline, etc.
-    
-    # Timing
+    reminder_type = Column(String(50), nullable=False)
     due_date = Column(DateTime, nullable=False)
     is_completed = Column(Boolean, default=False)
-    
-    # Priority and status
-    priority = Column(String(20), default="medium")  # low, medium, high, critical
-    status = Column(String(50), default="active")  # active, completed, dismissed
-    
-    # User assignment
+    priority = Column(String(20), default="medium")
+    status = Column(String(50), default="active")
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
     assigned_to = Column(Integer, ForeignKey("users.id"), nullable=True)
-    
-    # Timestamps
+    department_id = Column(Integer, ForeignKey("departments.id"), nullable=True)  ## Added for department assignment
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now(), nullable=False)
     completed_at = Column(DateTime, nullable=True)
-    
-    # Relationships
     creator = relationship("User", foreign_keys=[created_by])
     assignee = relationship("User", foreign_keys=[assigned_to])
-    
-    def __repr__(self):
-        return f"<DashboardReminder(id={self.id}, title='{self.title}', due={self.due_date})>"
-    
+    department = relationship("Department", foreign_keys=[department_id])
+
     def to_dict(self):
         return {
             "id": self.id,
@@ -99,38 +73,27 @@ class DashboardReminder(Base):
             "status": self.status,
             "created_by": self.created_by,
             "assigned_to": self.assigned_to,
+            "department_id": self.department_id,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
             "completed_at": self.completed_at.isoformat() if self.completed_at else None
         }
 
+## DepartmentNote model matches "department_notes" table
 class DepartmentNote(Base):
-    """Department-wide notes for dashboard"""
     __tablename__ = "department_notes"
-    
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(255), nullable=False)
     content = Column(Text, nullable=False)
-    note_type = Column(String(50), default="general")  # general, announcement, procedure, etc.
-    
-    # Visibility and permissions
+    note_type = Column(String(50), default="general")
     is_pinned = Column(Boolean, default=False)
     is_public = Column(Boolean, default=True)
-    department = Column(String(100), nullable=True)  # Restrict to specific department
-    
-    # User info
+    department = Column(String(100), nullable=True)
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
-    
-    # Timestamps
     created_at = Column(DateTime, server_default=func.now(), nullable=False)
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now(), nullable=False)
-    
-    # Relationships
     creator = relationship("User", foreign_keys=[created_by])
-    
-    def __repr__(self):
-        return f"<DepartmentNote(id={self.id}, title='{self.title}', type='{self.note_type}')>"
-    
+
     def to_dict(self):
         return {
             "id": self.id,
@@ -145,102 +108,97 @@ class DepartmentNote(Base):
             "updated_at": self.updated_at.isoformat() if self.updated_at else None
         }
 
+## WasteBox model matches "waste_boxes" table
 class WasteBox(Base):
-    """Waste box tracking for disposal module"""
     __tablename__ = "waste_boxes"
-    
     id = Column(Integer, primary_key=True, index=True)
     box_id = Column(String(100), unique=True, nullable=False, index=True)
-    coc_job_id = Column(String(100), nullable=True, index=True)  # Chain of custody job ID
-    
-    # Box details
-    box_type = Column(String(100), nullable=False)  # hazardous, non-hazardous, glass, etc.
-    size = Column(String(50), nullable=False)  # small, medium, large
-    location = Column(String(255), nullable=False)
-    
-    # Status tracking
-    status = Column(String(50), default="active")  # active, full, disposed, in_storage
-    fill_percentage = Column(Numeric(5, 2), default=0.0)  # 0.0 to 100.0
-    
-    # Dates
-    created_date = Column(DateTime, server_default=func.now(), nullable=False)
-    filled_date = Column(DateTime, nullable=True)
-    disposed_date = Column(DateTime, nullable=True)
-    storage_until_date = Column(DateTime, nullable=True)  # When extra samples can be disposed
-    
-    # User tracking
-    created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
-    
-    # Relationships
-    creator = relationship("User", foreign_keys=[created_by])
+    box_type = Column(String(100), nullable=True)  ## nullable to match your SQL
+    size = Column(String(50), nullable=True)
+    location = Column(String(100), nullable=False)
     waste_items = relationship("WasteItem", back_populates="waste_box")
-    
-    def __repr__(self):
-        return f"<WasteBox(id={self.id}, box_id='{self.box_id}', status='{self.status}')>"
-    
+
     def to_dict(self):
         return {
             "id": self.id,
             "box_id": self.box_id,
-            "coc_job_id": self.coc_job_id,
             "box_type": self.box_type,
             "size": self.size,
-            "location": self.location,
-            "status": self.status,
-            "fill_percentage": float(self.fill_percentage) if self.fill_percentage else 0.0,
-            "created_date": self.created_date.isoformat() if self.created_date else None,
-            "filled_date": self.filled_date.isoformat() if self.filled_date else None,
-            "disposed_date": self.disposed_date.isoformat() if self.disposed_date else None,
-            "storage_until_date": self.storage_until_date.isoformat() if self.storage_until_date else None,
-            "created_by": self.created_by
+            "location": self.location
         }
 
+## WasteItem model matches "waste_items" table
 class WasteItem(Base):
-    """Individual waste items in waste boxes"""
     __tablename__ = "waste_items"
-    
     id = Column(Integer, primary_key=True, index=True)
-    
-    # Item details
     item_name = Column(String(255), nullable=False)
-    description = Column(Text, nullable=True)
-    waste_type = Column(String(100), nullable=False)  # hazardous, non-hazardous, sharps, etc.
-    quantity = Column(String(100), nullable=True)  # e.g., "500ml", "1 bottle"
-    
-    # Tracking
-    coc_job_id = Column(String(100), nullable=True, index=True)
-    sample_id = Column(String(100), nullable=True, index=True)
-    is_extra_sample = Column(Boolean, default=False)
-    
-    # Box assignment
+    description = Column(String(255), nullable=True)
+    phase = Column(String(100), nullable=True)
+    quantity = Column(String(100), nullable=True)
+    explosive = Column(Boolean, nullable=True)
+    flammable = Column(Boolean, nullable=True)
+    oxidising = Column(Boolean, nullable=True)
+    corrosive = Column(Boolean, nullable=True)
+    toxicity = Column(Boolean, nullable=True)
+    environment = Column(Boolean, nullable=True)
+    hazard = Column(Boolean, nullable=True)
+    health = Column(Boolean, nullable=True)
+    pressure = Column(Boolean, nullable=True)
     waste_box_id = Column(Integer, ForeignKey("waste_boxes.id"), nullable=False)
-    
-    # Timestamps
-    added_date = Column(DateTime, server_default=func.now(), nullable=False)
-    disposal_ready_date = Column(DateTime, nullable=True)  # When extra sample can be disposed
-    
-    # User tracking
-    added_by = Column(Integer, ForeignKey("users.id"), nullable=False)
-    
-    # Relationships
     waste_box = relationship("WasteBox", back_populates="waste_items")
-    creator = relationship("User", foreign_keys=[added_by])
-    
-    def __repr__(self):
-        return f"<WasteItem(id={self.id}, name='{self.item_name}', box_id={self.waste_box_id})>"
-    
+
     def to_dict(self):
         return {
             "id": self.id,
             "item_name": self.item_name,
             "description": self.description,
-            "waste_type": self.waste_type,
+            "phase": self.phase,
             "quantity": self.quantity,
-            "coc_job_id": self.coc_job_id,
-            "sample_id": self.sample_id,
-            "is_extra_sample": self.is_extra_sample,
-            "waste_box_id": self.waste_box_id,
-            "added_date": self.added_date.isoformat() if self.added_date else None,
-            "disposal_ready_date": self.disposal_ready_date.isoformat() if self.disposal_ready_date else None,
-            "added_by": self.added_by
+            "explosive": self.explosive,
+            "flammable": self.flammable,
+            "oxidising": self.oxidising,
+            "corrosive": self.corrosive,
+            "toxicity": self.toxicity,
+            "environment": self.environment,
+            "hazard": self.hazard,
+            "health": self.health,
+            "pressure": self.pressure,
+            "waste_box_id": self.waste_box_id
+        }
+
+## PbLcsWipe model matches "pb_lcs_wipe" table
+class PbLcsWipe(Base):
+    __tablename__ = "pb_lcs_wipe"
+    id = Column(Integer, primary_key=True, index=True)
+    date = Column(DateTime, nullable=False)
+    prefix = Column(String(100), nullable=False)
+    lcs_ehs_id = Column(String(100), nullable=False)
+    balance_id = Column(Integer, ForeignKey("balance_log.id"), nullable=False)
+    prepared_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    crm_ehs_id = Column(String(100), nullable=False)
+    concentration = Column(String(100), nullable=False)
+    expiration = Column(String(50), nullable=False)
+    weight = Column(Numeric(8, 4), nullable=False)
+    printed = Column(Boolean, nullable=True)
+    printed_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+
+    # Relationships
+    balance = relationship("BalanceLog", foreign_keys=[balance_id])
+    preparer = relationship("User", foreign_keys=[prepared_by])
+    printer = relationship("User", foreign_keys=[printed_by])
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "date": self.date.isoformat() if self.date else None,
+            "prefix": self.prefix,
+            "lcs_ehs_id": self.lcs_ehs_id,
+            "balance_id": self.balance_id,
+            "prepared_by": self.prepared_by,
+            "crm_ehs_id": self.crm_ehs_id,
+            "concentration": self.concentration,
+            "expiration": self.expiration,
+            "weight": float(self.weight) if self.weight is not None else None,
+            "printed": self.printed,
+            "printed_by": self.printed_by
         }

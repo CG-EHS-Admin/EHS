@@ -12,16 +12,16 @@ from pydantic import BaseModel
 from backend.database import get_db
 from backend.models.user import User, UserRole
 from backend.auth.jwt_handler import (
-    authenticate_user, 
-    create_access_token, 
+    authenticate_user,
+    create_access_token,
     get_password_hash,
     get_current_user,
     require_admin,
-    ACCESS_TOKEN_EXPIRE_MINUTES
+    ACCESS_TOKEN_EXPIRE_MINUTES,
+    verify_password
 )
 from backend.utils.validation import validate_email, validate_password_strength, validate_required_fields
 
-# Import templates from main.py setup
 from pathlib import Path
 from fastapi.templating import Jinja2Templates
 
@@ -74,7 +74,6 @@ async def login(
     db: Session = Depends(get_db)
 ):
     """Authenticate user and return access token"""
-    
     user = authenticate_user(db, username, password)
     if not user:
         raise HTTPException(
@@ -82,20 +81,16 @@ async def login(
             detail="Incorrect username or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    
     if not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Account is inactive"
         )
-    
     access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
         data={"sub": user.username, "user_id": user.id, "role": user.role.value},
         expires_delta=access_token_expires
     )
-    
-    # For web interface, redirect to dashboard
     response = RedirectResponse(url="/dashboard", status_code=302)
     response.set_cookie(
         key="access_token",
@@ -112,7 +107,6 @@ async def api_login(
     db: Session = Depends(get_db)
 ):
     """API endpoint for authentication"""
-    
     user = authenticate_user(db, user_data.username, user_data.password)
     if not user:
         raise HTTPException(
@@ -120,19 +114,16 @@ async def api_login(
             detail="Incorrect username or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    
     if not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Account is inactive"
         )
-    
     access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
         data={"sub": user.username, "user_id": user.id, "role": user.role.value},
         expires_delta=access_token_expires
     )
-    
     return {
         "access_token": access_token,
         "token_type": "bearer",
@@ -171,32 +162,23 @@ async def update_profile(
     db: Session = Depends(get_db)
 ):
     """Update user profile"""
-    
-    # Validate email format
     if not validate_email(email):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid email format"
         )
-    
-    # Check if email is already taken by another user
     existing_user = db.query(User).filter(User.email == email, User.id != current_user.id).first()
     if existing_user:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email is already registered to another user"
         )
-    
-    # Update user fields
     current_user.email = email
     current_user.full_name = full_name
     current_user.department = department if department else None
     current_user.phone = phone if phone else None
     current_user.extension = extension if extension else None
-    
     db.commit()
-    
-    # Redirect back to profile with success message
     return RedirectResponse(url="/auth/profile?updated=true", status_code=302)
 
 @router.post("/change-password")
@@ -208,34 +190,24 @@ async def change_password(
     db: Session = Depends(get_db)
 ):
     """Change user password"""
-    
-    # Verify current password
-    from backend.auth.jwt_handler import verify_password
     if not verify_password(current_password, current_user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Current password is incorrect"
         )
-    
-    # Check if new passwords match
     if new_password != confirm_password:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="New passwords do not match"
         )
-    
-    # Validate password strength
     password_errors = validate_password_strength(new_password)
     if password_errors:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="; ".join(password_errors)
         )
-    
-    # Update password
     current_user.hashed_password = get_password_hash(new_password)
     db.commit()
-    
     return RedirectResponse(url="/auth/profile?password_changed=true", status_code=302)
 
 @router.get("/users", response_class=HTMLResponse)
@@ -246,7 +218,6 @@ async def users_list(
 ):
     """Display users management page (admin only)"""
     users = db.query(User).order_by(User.full_name).all()
-    
     context = {
         "request": request,
         "title": "User Management - EHS Electronic Journal",
@@ -269,53 +240,40 @@ async def create_user(
     db: Session = Depends(get_db)
 ):
     """Create new user (admin only)"""
-    
-    # Validate required fields
     errors = validate_required_fields({
         "username": username,
         "email": email,
         "full_name": full_name,
         "password": password
     }, ["username", "email", "full_name", "password"])
-    
     if errors:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="; ".join(errors)
         )
-    
-    # Validate email format
     if not validate_email(email):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid email format"
         )
-    
-    # Validate password strength
     password_errors = validate_password_strength(password)
     if password_errors:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="; ".join(password_errors)
         )
-    
-    # Check if username or email already exists
     existing_user = db.query(User).filter(
         (User.username == username) | (User.email == email)
     ).first()
-    
     if existing_user:
         if existing_user.username == username:
             detail = "Username is already taken"
         else:
             detail = "Email is already registered"
-        
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=detail
         )
-    
-    # Validate role
     try:
         user_role = UserRole(role)
     except ValueError:
@@ -323,8 +281,6 @@ async def create_user(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid role"
         )
-    
-    # Create new user
     new_user = User(
         username=username,
         email=email,
@@ -337,10 +293,8 @@ async def create_user(
         is_active=True,
         is_verified=True
     )
-    
     db.add(new_user)
     db.commit()
-    
     return RedirectResponse(url="/auth/users?created=true", status_code=302)
 
 @router.get("/me")

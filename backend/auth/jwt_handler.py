@@ -1,5 +1,4 @@
-"""
-JWT token handling for authentication
+"""JWT token handling for authentication
 """
 
 from datetime import datetime, timedelta
@@ -129,11 +128,6 @@ def require_role(required_role: UserRole):
         return current_user
     return role_checker
 
-# Convenience functions for common role requirements
-def require_admin():
-    """Require admin role"""
-    return require_role(UserRole.ADMIN)
-
 def require_manager():
     """Require manager role or higher"""
     return require_role(UserRole.MANAGER)
@@ -175,47 +169,6 @@ async def get_optional_user(
         pass
     
     return None
-
-async def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security),
-    db: Session = Depends(get_db)
-) -> User:
-    """Get current authenticated user or raise HTTPException"""
-    token = credentials.credentials
-    
-    try:
-        payload = verify_token(token)
-        if payload is None:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Could not validate credentials",
-                headers={"WWW-Authenticate": "Bearer"}
-            )
-        
-        username: str = payload.get("sub")
-        if username is None:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Could not validate credentials",
-                headers={"WWW-Authenticate": "Bearer"}
-            )
-        
-        user = db.query(User).filter(User.username == username).first()
-        if user is None or not user.is_active:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="User not found or inactive",
-                headers={"WWW-Authenticate": "Bearer"}
-            )
-        
-        return user
-        
-    except JWTError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Could not validate credentials",
-            headers={"WWW-Authenticate": "Bearer"}
-        )
 
 def require_permissions(required_permissions: list):
     """

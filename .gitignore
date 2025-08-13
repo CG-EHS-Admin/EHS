@@ -253,3 +253,4 @@ $RECYCLE.BIN/
 # OS-specific Python cache
 *.pyc
 *.pyo
+.env
