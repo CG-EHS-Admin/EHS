@@ -17,10 +17,12 @@ from backend.utils.timezone_utils import get_est_time
 app = FastAPI()
 
 # CORS configuration
+# If you want to allow credentials, you cannot use ["*"] for allow_origins.
+# Use explicit origins, e.g., ["http://localhost:3000"]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Change to your frontend's URL in production
-    allow_credentials=True,
+    allow_origins=["*"],  # For credentials, set this to your frontend's URL
+    allow_credentials=False,  # Set True ONLY if allow_origins is NOT ["*"]
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -59,9 +61,19 @@ app.include_router(water_conductivity_log.router)
 def health():
     return {"status": "ok"}
 
-# Static files and templates
-app.mount("/static", StaticFiles(directory="frontend/static"), name="static")
-templates = Jinja2Templates(directory="frontend/templates")
+# Static files and templates (check for directory existence)
+static_dir = "frontend/static"
+templates_dir = "frontend/templates"
+if os.path.isdir(static_dir):
+    app.mount("/static", StaticFiles(directory=static_dir), name="static")
+else:
+    print(f"Warning: {static_dir} does not exist. Static files not mounted.")
+
+if os.path.isdir(templates_dir):
+    templates = Jinja2Templates(directory=templates_dir)
+else:
+    templates = None
+    print(f"Warning: {templates_dir} does not exist. Templates not set up.")
 
 # Optionally, you can uncomment and use this for your root endpoint
 # @app.get("/")
@@ -71,4 +83,4 @@ templates = Jinja2Templates(directory="frontend/templates")
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
