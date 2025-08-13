@@ -1,238 +1,75 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}EHS Electronic Journal{% endblock %}</title>
+<html>
+  <head>
+    <title>GrapesJS Studio Home</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="index,follow">
+  <meta name="generator" content="GrapesJS Studio">
+  <link rel="stylesheet" href="./lander.css">
+  </head>
+  <body id="ihqs">{% extends "base.html" %}
+
+{% block title %}Login - EHS Electronic Journal{% endblock %}
+
+{% block extra_css %}
+
+{% endblock %}
+
+{% block content %}
+<!-- Hide sidebar and top bar for login page --><div class="auth-container" id="ixsc"><div id="iuirs" __nc="" class="auth-card"><div class="auth-header" id="i6ouh"><img src="assets/ehs_logo___transparent_background_.png" id="i25hcj"/><h1 class="auth-title" id="i6sv4">Welcome Back</h1><p class="auth-subtitle" id="ipslw">Sign in to EHS Electronic Journal</p></div><form method="POST" action="/auth/login" id="loginForm" class="auth-form"><div class="form-group" id="imiqj"><label for="username" class="form-label required" id="i9rui"><span data-gs-mrk-fs="true" id="injndi">Username  </span></label><input type="text" id="username" name="username" required autocomplete="username" placeholder="Enter your username" class="form-control"/></div><div class="form-group" id="izdkx"><label for="password" class="form-label required" id="iwivh"><span data-gs-mrk-fs="true" id="i3x0n5">Password   </span></label><input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Enter your password" class="form-control"/></div><div id="id6pk" class="remember-me"><input type="checkbox" id="remember" name="remember" value="1"/><label for="remember" id="irkwy">Remember me</label></div><button type="submit" class="btn btn-primary btn-block btn-lg" id="imlm8"><i class="fas fa-sign-in-alt" id="iax1d"></i>
+                Sign In
+            </button><div class="forgot-password" id="iuej4"><a href="/auth/forgot-password">Forgot your password?</a></div></form><div class="auth-footer" id="iuoys"><p id="ipq7j">© 2025 EHS Labs Environmental Hazards Services</p><p id="i7ojl">Electronic Laboratory Journal System</p></div></div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const loginForm = document.getElementById('loginForm');
+    const submitButton = loginForm.querySelector('button[type="submit"]');
     
-    <!-- CSS -->
-    <link rel="stylesheet" href="/static/css/main.css">
-    <link rel="stylesheet" href="/static/css/components.css">
-    {% block extra_css %}{% endblock %}
-    
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-</head>
-<body>
-    <!-- Sidebar -->
-    <div id="sidebar" class="sidebar">
-        <!-- EHS Labs Branding -->
-        <div class="sidebar-header">
-            <div class="logo-container">
-                <img src="/static/images/ehs-logo.png" alt="EHS Labs" class="logo" onerror="this.style.display='none'">
-                <div class="company-info">
-                    <h3>EHS Labs</h3>
-                    <p>Environmental Hazards Services</p>
-                </div>
-            </div>
-        </div>
+    loginForm.addEventListener('submit', function(e) {
+        // Basic client-side validation
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
         
-        <!-- Real-time EST Clock -->
-        <div class="clock-container">
-            <div class="current-time" id="current-time">
-                {{ current_time_est }}
-            </div>
-            <div class="timezone">EST</div>
-        </div>
+        if (!username) {
+            e.preventDefault();
+            showMessage('error', 'Please enter your username');
+            document.getElementById('username').focus();
+            return;
+        }
         
-        <!-- Navigation Menu -->
-        <nav class="sidebar-nav">
-            <ul>
-                <li>
-                    <a href="/dashboard" class="nav-link {% if request.url.path == '/dashboard' %}active{% endif %}">
-                        <i class="fas fa-tachometer-alt"></i>
-                        <span>Dashboard</span>
-                    </a>
-                </li>
-                
-                <li>
-                    <a href="/analytics" class="nav-link {% if request.url.path == '/analytics' %}active{% endif %}">
-                        <i class="fas fa-chart-line"></i>
-                        <span>Analytics</span>
-                    </a>
-                </li>
-                
-                <!-- Chemical Inventory Section -->
-                <li class="nav-section">
-                    <div class="nav-section-header">
-                        <i class="fas fa-flask"></i>
-                        <span>Chemical Inventory</span>
-                        <i class="fas fa-chevron-down toggle-icon"></i>
-                    </div>
-                    <ul class="nav-subsection">
-                        <li><a href="/chemical_inventory/" class="nav-link">Inventory Log</a></li>
-                        <li><a href="/chemical_inventory/add" class="nav-link">Add Chemical</a></li>
-                        <li><a href="/chemical_inventory/history" class="nav-link">History</a></li>
-                    </ul>
-                </li>
-                
-                <!-- Reagents Section -->
-                <li class="nav-section">
-                    <div class="nav-section-header">
-                        <i class="fas fa-vial"></i>
-                        <span>Reagents</span>
-                        <i class="fas fa-chevron-down toggle-icon"></i>
-                    </div>
-                    <ul class="nav-subsection">
-                        <li><a href="/reagents/mm" class="nav-link">MM Reagents</a></li>
-                        <li><a href="/reagents/pb" class="nav-link">Pb Reagents</a></li>
-                        <li><a href="/reagents/tclp" class="nav-link">TCLP Reagents</a></li>
-                    </ul>
-                </li>
-                
-                <!-- Standards Section -->
-                <li class="nav-section">
-                    <div class="nav-section-header">
-                        <i class="fas fa-balance-scale"></i>
-                        <span>Standards</span>
-                        <i class="fas fa-chevron-down toggle-icon"></i>
-                    </div>
-                    <ul class="nav-subsection">
-                        <li><a href="/standards/mm" class="nav-link">MM Standards</a></li>
-                        <li><a href="/standards/flameaa" class="nav-link">FlameAA Standards</a></li>
-                    </ul>
-                </li>
-                
-                <!-- Equipment Section -->
-                <li class="nav-section">
-                    <div class="nav-section-header">
-                        <i class="fas fa-tools"></i>
-                        <span>Equipment</span>
-                        <i class="fas fa-chevron-down toggle-icon"></i>
-                    </div>
-                    <ul class="nav-subsection">
-                        <li><a href="/equipment/" class="nav-link">Equipment Log</a></li>
-                        <li><a href="/equipment/pipettes" class="nav-link">Pipette Log</a></li>
-                        <li><a href="/equipment/water-conductivity" class="nav-link">Water Conductivity</a></li>
-                    </ul>
-                </li>
-                
-                <!-- Maintenance Section -->
-                <li class="nav-section">
-                    <div class="nav-section-header">
-                        <i class="fas fa-wrench"></i>
-                        <span>Maintenance</span>
-                        <i class="fas fa-chevron-down toggle-icon"></i>
-                    </div>
-                    <ul class="nav-subsection">
-                        <li><a href="/maintenance/icp-oes" class="nav-link">ICP-OES Maintenance</a></li>
-                        <li><a href="/maintenance/" class="nav-link">Maintenance Dashboard</a></li>
-                    </ul>
-                </li>
-                
-                <!-- User Management (Admin only) -->
-                {% if current_user and current_user.role == 'admin' %}
-                <li class="nav-section">
-                    <div class="nav-section-header">
-                        <i class="fas fa-users"></i>
-                        <span>Administration</span>
-                        <i class="fas fa-chevron-down toggle-icon"></i>
-                    </div>
-                    <ul class="nav-subsection">
-                        <li><a href="/auth/users" class="nav-link">User Management</a></li>
-                        <li><a href="/admin/departments" class="nav-link">Departments</a></li>
-                    </ul>
-                </li>
-                {% endif %}
-            </ul>
-        </nav>
+        if (!password) {
+            e.preventDefault();
+            showMessage('error', 'Please enter your password');
+            document.getElementById('password').focus();
+            return;
+        }
         
-        <!-- User Info & Logout -->
-        <div class="sidebar-footer">
-            {% if current_user %}
-            <div class="user-info">
-                <div class="user-avatar">
-                    <i class="fas fa-user"></i>
-                </div>
-                <div class="user-details">
-                    <div class="user-name">{{ current_user.full_name }}</div>
-                    <div class="user-role">{{ current_user.role.value.title() if current_user.role.value else current_user.role.title() }}</div>
-                </div>
-            </div>
-            <div class="user-actions">
-                <a href="/auth/profile" class="btn btn-secondary btn-sm">
-                    <i class="fas fa-cog"></i> Profile
-                </a>
-                <a href="/auth/logout" class="btn btn-outline btn-sm">
-                    <i class="fas fa-sign-out-alt"></i> Logout
-                </a>
-            </div>
-            {% else %}
-            <div class="auth-actions">
-                <a href="/auth/login" class="btn btn-primary">
-                    <i class="fas fa-sign-in-alt"></i> Login
-                </a>
-            </div>
-            {% endif %}
-        </div>
-    </div>
+        // Show loading state
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing In...';
+    });
     
-    <!-- Main Content Area -->
-    <div id="main-content" class="main-content">
-        <!-- Top Bar -->
-        <div class="top-bar">
-            <div class="top-bar-left">
-                <button id="sidebar-toggle" class="sidebar-toggle">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <h1 class="page-title">{% block page_title %}EHS Electronic Journal{% endblock %}</h1>
-            </div>
-            
-            <div class="top-bar-right">
-                {% if current_user %}
-                <span class="welcome-text">Welcome, {{ current_user.full_name.split(' ')[0] }}</span>
-                {% endif %}
-            </div>
-        </div>
-        
-        <!-- Page Content -->
-        <div class="page-content">
-            <!-- Flash Messages -->
-            {% if get_flashed_messages %}
-            <div class="flash-messages">
-                {% for category, message in get_flashed_messages(with_categories=true) %}
-                <div class="alert alert-{{ category }}">
-                    <i class="fas fa-{% if category == 'error' %}exclamation-triangle{% elif category == 'success' %}check-circle{% else %}info-circle{% endif %}"></i>
-                    {{ message }}
-                    <button class="alert-close">&times;</button>
-                </div>
-                {% endfor %}
-            </div>
-            {% endif %}
-            
-            <!-- URL Parameter Messages -->
-            <div id="url-messages"></div>
-            
-            {% block content %}
-            <!-- Page content goes here -->
-            {% endblock %}
-        </div>
-    </div>
+    // Handle URL parameters for messages
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('logout') === 'true') {
+        showMessage('success', 'You have been logged out successfully');
+    }
+    if (urlParams.get('session_expired') === 'true') {
+        showMessage('warning', 'Your session has expired. Please log in again.');
+    }
+    if (urlParams.get('access_denied') === 'true') {
+        showMessage('error', 'Access denied. Please log in to continue.');
+    }
     
-    <!-- JavaScript -->
-    <script src="/static/js/main.js"></script>
-    <script src="/static/js/sidebar.js"></script>
-    <script src="/static/js/clock.js"></script>
-    {% block extra_js %}{% endblock %}
-    
-    <!-- Initialize components -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Initialize sidebar
-            initializeSidebar();
-            
-            // Initialize real-time clock
-            initializeClock();
-            
-            // Initialize flash message handlers
-            initializeFlashMessages();
-            
-            // Initialize URL parameter messages
-            initializeUrlMessages();
-            
-            // Page-specific initialization
-            {% block page_init %}{% endblock %}
-        });
-    </script>
-</body>
+    // Clear URL parameters
+    if (urlParams.toString()) {
+        const cleanUrl = window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+    }
+});
+</script>
+{% endblock %}</body>
 </html>
