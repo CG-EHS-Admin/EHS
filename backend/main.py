@@ -2,6 +2,8 @@ from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.middleware.cors import CORSMiddleware
+from backend.routes import plot_requests
+
 import os
 
 from backend.routes import (
@@ -49,7 +51,9 @@ app.include_router(tclp_reagents.router)
 app.include_router(users.router)
 app.include_router(waste_boxes.router)
 app.include_router(waste_items.router)
-app.include_router(maintenance.router)  # ✅ New ICPOESMaintenance route
+app.include_router(maintenance.router)
+app.include_router(plot_requests.router)
+
 
 # Health check endpoint
 @app.get("/health")

@@ -1,5 +1,12 @@
 from sqlalchemy import Column, Integer, String, Text, DateTime, UniqueConstraint, func
+from sqlalchemy.dialects.postgresql import ENUM
 from backend.database import Base
+
+department_type_enum = ENUM(
+    'research', 'admin', 'clinical', 'support', 'other',
+    name='department_type_enum',
+    create_type=False  # Set to True in migration script
+)
 
 class Department(Base):
     __tablename__ = "departments"
@@ -11,6 +18,7 @@ class Department(Base):
     name = Column(String(100), nullable=False)
     code = Column(String(20), nullable=False, unique=True)
     description = Column(Text)
+    department_type = Column(department_type_enum, nullable=False, default='other')
     manager_name = Column(String(255))
     manager_email = Column(String(255))
     phone = Column(String(20))

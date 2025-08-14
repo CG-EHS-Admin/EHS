@@ -19,7 +19,7 @@ class ChemicalInventoryHistory(Base):
     amount = Column(String(255), nullable=False)
     expiration = Column(String(50), nullable=False)
     received_date = Column(DateTime, nullable=False)
-    received_by = Column(String(100))
+    received_by = Column(String(100), ForeignKey("users.id"))
     coa = Column(Boolean)
     opened_date = Column(DateTime)
     opened_by = Column(String(5))
